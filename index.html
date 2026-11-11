@@ -1,0 +1,29 @@
+<!-- <h1>My Game</h1>
+<p>This page comes from index.html</p> -->
+
+
+<canvas id="c" width="300" height="300" style="border:1px solid"></canvas>
+<script>
+
+    const ctx = c.getContext('2d');
+
+let x = 100;
+let y = 100;
+const keys = {};
+
+onkeydown = e => keys[e.key] = true;
+onkeyup   = e => keys[e.key] = false;
+
+function loop() {
+  if (keys.ArrowRight) x += 3;
+  if (keys.ArrowLeft)  x -= 3;
+  if (keys.ArrowDown)  y += 3;
+  if (keys.ArrowUp)    y -= 3;
+
+  ctx.clearRect(0, 0, 400, 300);
+  ctx.fillRect(x, y, 20, 20);
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
