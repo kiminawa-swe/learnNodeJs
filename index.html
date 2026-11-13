@@ -3,8 +3,13 @@
 
 
 <canvas id="c" width="300" height="300" style="border:1px solid"></canvas>
+<p id="out">waiting...</p>
 <script>
 
+
+    const ws=new WebSocket('ws://'+location.host);
+    ws.onopen=()=>ws.send('Hello server!');
+    ws.onmessage = e =>out.textContent =e.data;
     const ctx = c.getContext('2d');
 
 let x = 100;
