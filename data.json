@@ -1,0 +1,18 @@
+{
+  "applications": [
+    {
+      "id": 2,
+      "company": "Company Name",
+      "role": "Data Engineer",
+      "status": "appllied",
+      "applyDate": "2026-11-25T08:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "company": "Company Name",
+      "role": "software Engineer",
+      "status": "appllying",
+      "applyDate": "2026-12-25T08:00:00.000Z"
+    }
+  ]
+}
