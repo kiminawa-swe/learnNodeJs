@@ -69,3 +69,31 @@ exports.getApplicationbyID=(request,response)=>{
     response.json(application);
 };
 //'exports' makes the function available to other files
+
+exports.updateApplications=(request,response)=>{
+    const id=Number(request.params.id);
+    const applications=readData();
+    const application=applications.find((app)=>app.id===id);
+
+    if(!application){
+        return response.status(404).json({success:false,error:" application not found"});
+
+    }
+
+    const {company,role,status}=request.body;
+
+    if(company!==undefined){
+        application.company=company;
+    }
+
+    if(role!==undefined){
+        application.role=role;
+    }
+
+    if(status!==undefined){
+        application.status=status;
+    }
+
+    writeData(applications);
+    response.json(application);
+}
