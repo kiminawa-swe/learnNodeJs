@@ -1,18 +1,6 @@
 {
   "applications": [
     {
-      "id": 1,
-      "company": "NVIDIA",
-      "role": "software engineer",
-      "status": "offered"
-    },
-    {
-      "id": 2,
-      "company": "petronas",
-      "role": "junior software engineer",
-      "status": "interview"
-    },
-    {
       "id": 3,
       "company": "Meta",
       "role": "SWE",

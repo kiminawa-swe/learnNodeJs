@@ -13,5 +13,9 @@ router.post("/",controller.createApplications);
 //Update
 router.put("/:id",controller.updateApplications);
 
+//Delete
+router.delete("/:id",controller.deleteApplication);
+
+
 module.exports=router;
 

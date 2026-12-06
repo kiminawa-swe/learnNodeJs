@@ -97,3 +97,21 @@ exports.updateApplications=(request,response)=>{
     writeData(applications);
     response.json(application);
 }
+
+exports.deleteApplication=(request,response)=>{
+
+    const id=Number(request.params.id);
+    const applications=readData();
+    const index=applications.findIndex((app)=>app.id===id);
+
+    if(index===undefined){
+        return response.status(404).json({success:"false" ,error:"index not found"})
+    }
+
+    applications.splice(index,1);
+
+    writeData(applications);
+    response.status(204).end(); //means=> nothing done , everything works
+
+
+}
