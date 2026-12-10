@@ -4,7 +4,43 @@
       "id": 3,
       "company": "Meta",
       "role": "SWE",
+      "status": "interview"
+    },
+    {
+      "id": 4,
+      "company": "Garmin",
+      "role": "senior  developer",
       "status": "applied"
+    },
+    {
+      "id": 5,
+      "company": "HP",
+      "role": "junior  quality assurance",
+      "status": "applied"
+    },
+    {
+      "id": 6,
+      "company": "lenovo",
+      "role": "junior  quality assurance",
+      "status": "rejected"
+    },
+    {
+      "id": 7,
+      "company": "minions",
+      "role": "junior  quality assurance",
+      "status": "banana"
+    },
+    {
+      "id": 8,
+      "company": "minions",
+      "role": "junior  quality assurance",
+      "status": "applied"
+    },
+    {
+      "id": 9,
+      "company": "minions2.0",
+      "role": "junior  quality assurance",
+      "status": "runnning"
     }
   ]
 }

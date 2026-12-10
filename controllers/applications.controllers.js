@@ -12,6 +12,8 @@ const path=require("path");
 
 const dataFile=path.join(__dirname,"../data.json");
 
+const VALID_STATUSES=["applied", "interview", "offer", "rejected"];
+
 function readData(){
     const raw=fs.readFileSync(dataFile,"utf-8");
     return JSON.parse(raw).applications;
@@ -28,6 +30,15 @@ exports.createApplications=(request,response)=>{
 
     if(!company||!role){
         return response.status(400).json({success: false ,error: "company and role must exist together"});
+    }
+
+    if(status && !VALID_STATUSES.includes(status)){
+        return response.status(400).json(
+            {
+                success: false,
+                error:"only this is accepted: "+VALID_STATUSES.join(" ,")
+            }
+        );
     }
 
     const applications=readData();
@@ -51,11 +62,31 @@ exports.createApplications=(request,response)=>{
 
 
 exports.getAllApplications=(request,response)=>{
-    response.json(readData());
+    let applications=readData();
+    
+    const{company,status}=request.query;
+
+    if(company){
+        applications=applications.filter((app)=>app.company.toLowerCase().includes(company.toLowerCase()));
+    }
+
+    if(status){
+        applications=applications.filter((app)=>app.status===status);
+    }
+
+    response.json(applications);
 };
 
 exports.getStatus=(request,response)=>{
-    response.json({applied:1, interview:1});
+    const applications=readData();
+    const stats={};
+
+    for(const app of applications){
+        stats[app.status]=(stats[app.status]||0)+1;
+    }
+
+    response.json({Total:applications.length ,byStatus:stats});
+
 };
 
 exports.getApplicationbyID=(request,response)=>{
@@ -82,6 +113,14 @@ exports.updateApplications=(request,response)=>{
 
     const {company,role,status}=request.body;
 
+    //validation for status
+    if (status !== undefined && !VALID_STATUSES.includes(status)) {
+  return response.status(400).json({
+    success: false,
+    error: "status must be one of: " + VALID_STATUSES.join(", ")
+  });
+}
+
     if(company!==undefined){
         application.company=company;
     }
@@ -104,7 +143,7 @@ exports.deleteApplication=(request,response)=>{
     const applications=readData();
     const index=applications.findIndex((app)=>app.id===id);
 
-    if(index===undefined){
+    if(index===-1){
         return response.status(404).json({success:"false" ,error:"index not found"})
     }
 
