@@ -32,6 +32,7 @@ exports.createApplications=(request,response)=>{
         return response.status(400).json({success: false ,error: "company and role must exist together"});
     }
 
+    //check status valid or not
     if(status && !VALID_STATUSES.includes(status)){
         return response.status(400).json(
             {

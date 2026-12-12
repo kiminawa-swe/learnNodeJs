@@ -40,7 +40,13 @@
       "id": 9,
       "company": "minions2.0",
       "role": "junior  quality assurance",
-      "status": "runnning"
+      "status": "$"
+    },
+    {
+      "id": 10,
+      "company": "minions2.0",
+      "role": "junior  quality assurance",
+      "status": "offer"
     }
   ]
 }
