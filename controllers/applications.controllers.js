@@ -9,6 +9,8 @@
 
 const fs=require("fs");
 const path=require("path");
+const pool=require("../db");
+
 
 const dataFile=path.join(__dirname,"../data.json");
 
@@ -25,7 +27,7 @@ function writeData(applications){
     fs.writeFileSync(dataFile,JSON.stringify({applications},null,2));
 }
 
-exports.createApplications=(request,response)=>{
+exports.createApplications=async (request,response)=>{
     const {company,role,status}=request.body;
 
     if(!company||!role){
@@ -42,40 +44,34 @@ exports.createApplications=(request,response)=>{
         );
     }
 
-    const applications=readData();
-    const nextID=
-    applications.length >0 ?
-     Math.max(...applications.map((app)=>app.id))+1 
-     :1;
-
-        const newApplications={id: nextID,company,role, status:status || "applied"};
-
-
-        //console.log(applications);
-
-        applications.push(newApplications);
-        writeData(applications);
-
-
+    const [result]=await pool.query("INSERT INTO APPLICATIONS(company,role,status) VALUES(?,?,?) ",[company,role,status||"applied"]);
+    const [row]=await pool.query("SELECT * FROM APPLICATIONS WHERE ID=?",[result.insertId]);
      
-    response.status(201).json(newApplications);
+    response.status(201).json(row[0]);
 };
 
 
-exports.getAllApplications=(request,response)=>{
-    let applications=readData();
+exports.getAllApplications= async (request,response)=>{
+    //let applications=readData();
     
     const{company,status}=request.query;
 
+    const sql="SELECT * FROM APPLICATIONS WHERE 1=1";
+    const params=[];
     if(company){
-        applications=applications.filter((app)=>app.company.toLowerCase().includes(company.toLowerCase()));
+        //applications=applications.filter((app)=>app.company.toLowerCase().includes(company.toLowerCase()));
+        sql += "AND COMPANY like ?";
+        params.push('%{company}%');
     }
 
     if(status){
-        applications=applications.filter((app)=>app.status===status);
+        //applications=applications.filter((app)=>app.status===status);
+        sql+="AND STATUS = ?";
+        params.push(status);
     }
 
-    response.json(applications);
+    const [rows]=await pool.query(sql,params);
+    response.json(rows);
 };
 
 exports.getStatus=(request,response)=>{
@@ -90,15 +86,15 @@ exports.getStatus=(request,response)=>{
 
 };
 
-exports.getApplicationbyID=(request,response)=>{
+exports.getApplicationbyID= async (request,response)=>{
     const id=Number(request.params.id);
-    const application=readData().find((app)=>app.id===id);
+    const [rows]=await pool.query("SELECT * FROM APPLICATIONS WHERE ID=?",[id]);
 
-    if(!application){
+    if(rows.length==0){
         return response.status(404).json({success:false, error:"application not found"});
     }
 
-    response.json(application);
+    response.json(rows[0]);
 };
 //'exports' makes the function available to other files
 
