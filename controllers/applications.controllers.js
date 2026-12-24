@@ -98,16 +98,8 @@ exports.getApplicationbyID= async (request,response)=>{
 };
 //'exports' makes the function available to other files
 
-exports.updateApplications=(request,response)=>{
+exports.updateApplications=async(request,response)=>{
     const id=Number(request.params.id);
-    const applications=readData();
-    const application=applications.find((app)=>app.id===id);
-
-    if(!application){
-        return response.status(404).json({success:false,error:" application not found"});
-
-    }
-
     const {company,role,status}=request.body;
 
     //validation for status
@@ -118,20 +110,26 @@ exports.updateApplications=(request,response)=>{
   });
 }
 
-    if(company!==undefined){
-        application.company=company;
-    }
+    await pool.query(
+        `
+        UPDATE APPLICATIONS
+        Set company=Coalesce(?,company),
+            role=Coalesce(?,role),
+            status=Coalesce(?,status)
+   
+            where id=?`,
+            [company ?? NULL,role ?? NULL,status ?? NULL,id]
+        );
 
-    if(role!==undefined){
-        application.role=role;
-    }
+    
+    //writeData(applications);
 
-    if(status!==undefined){
-        application.status=status;
-    }
+    const [rows]=await pool.query('SELECT * FROM APPLICATIONS where id=?',[id]);
 
-    writeData(applications);
-    response.json(application);
+    if(rows.length==0){
+        return response.status(404).json({success:false, error:"applications not found"});
+    }
+    response.json(rows[0]);
 }
 
 exports.deleteApplication=(request,response)=>{
