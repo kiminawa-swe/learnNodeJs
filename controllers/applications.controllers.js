@@ -132,19 +132,20 @@ exports.updateApplications=async(request,response)=>{
     response.json(rows[0]);
 }
 
-exports.deleteApplication=(request,response)=>{
+exports.deleteApplication=async (request,response)=>{
 
     const id=Number(request.params.id);
-    const applications=readData();
-    const index=applications.findIndex((app)=>app.id===id);
+    // const applications=readData();
+    // const index=applications.findIndex((app)=>app.id===id);
+    const[result]=await pool.query('DELETE FROM APPLICATIONS WHERE ID=?',[id]);
 
-    if(index===-1){
-        return response.status(404).json({success:"false" ,error:"index not found"})
+    if(result.affectedRows===0){
+        return response.status(404).json({success:"false" ,error:"application not found"})
     }
 
-    applications.splice(index,1);
+    //applications.splice(index,1);
 
-    writeData(applications);
+    //writeData(applications);
     response.status(204).end(); //means=> nothing done , everything works
 
 
