@@ -1,18 +1,5 @@
 
-//fake data
-
-// const applications=[
-//         {id: 1, company: "Meta", status: "applied"},
-//         {id: 2, company: "OpenAI", status: "interview"}];
-
-//real data.json
-
-const fs=require("fs");
-const path=require("path");
 const pool=require("../db");
-
-
-const dataFile=path.join(__dirname,"../data.json");
 
 const VALID_STATUSES=["applied", "interview", "offer", "rejected"];
 
@@ -74,15 +61,17 @@ exports.getAllApplications= async (request,response)=>{
     response.json(rows);
 };
 
-exports.getStatus=(request,response)=>{
-    const applications=readData();
-    const stats={};
-
-    for(const app of applications){
-        stats[app.status]=(stats[app.status]||0)+1;
-    }
-
-    response.json({Total:applications.length ,byStatus:stats});
+exports.getStatus=async(request,response)=>{
+    //const applications=readData();
+    const[rows]=await pool.query('SELECT status,COUNT(*) as count FROM APPLICATIONS GROUP BY status');
+    const byStatus={};
+     let total=0;
+    for(const row of rows){
+        byStatus[row.status]=row.count;
+        total+=row.count;
+    }   
+    
+    response.json({total ,byStatus});
 
 };
 
@@ -135,17 +124,13 @@ exports.updateApplications=async(request,response)=>{
 exports.deleteApplication=async (request,response)=>{
 
     const id=Number(request.params.id);
-    // const applications=readData();
-    // const index=applications.findIndex((app)=>app.id===id);
+   
     const[result]=await pool.query('DELETE FROM APPLICATIONS WHERE ID=?',[id]);
 
     if(result.affectedRows===0){
         return response.status(404).json({success:"false" ,error:"application not found"})
     }
 
-    //applications.splice(index,1);
-
-    //writeData(applications);
     response.status(204).end(); //means=> nothing done , everything works
 
 

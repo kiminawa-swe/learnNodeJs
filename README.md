@@ -34,9 +34,16 @@ POST /applications
 - `app.js`: server setup, middleware, error handlers
 - `routes/`: which URL goes to which function
 - `controllers/`: the logic
-- `data.json`: storage
 
-## What I learned / next steps
+## Setup
 
-I learn basic of node js and know how API is created at the most basic level , and for the next 
-step I will replace data.json with MYSQL as database to further improve my skills in Software Engineering
+1. Install Node.js and MySQL.
+2. Create the database: run `schema.sql` in MySQL Workbench or the MySQL command line.
+3. Copy `.env.example` to `.env` and fill in your MySQL password.
+4. Install and start:
+
+```
+npm install
+npm run dev
+```
+Server runs at http://localhost:3000
